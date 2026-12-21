@@ -2361,3 +2361,561 @@ th {
   color: #1a1a1a;
   border-radius: 14px;
 }
+
+/* =========================================
+   VIGO FEAST - PAYMENT MANAGEMENT REDESIGN
+   Design only - existing functionality intact
+========================================= */
+
+#paymentManagementSection {
+  color: #263445;
+}
+
+#paymentManagementSection .section-head {
+  margin-bottom: 24px;
+}
+
+#paymentManagementSection .section-head h2 {
+  font-size: 26px;
+  font-weight: 750;
+  color: #172b4d;
+  letter-spacing: -0.5px;
+}
+
+#paymentManagementSection .section-description {
+  color: #718096;
+  margin-top: 6px;
+}
+
+/* Refresh button */
+#refreshPaymentsButton {
+  background: #fff;
+  border: 1px solid #e4e9f0;
+  color: #334155;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 650;
+  transition: 0.2s ease;
+}
+
+#refreshPaymentsButton:hover {
+  background: #fff4eb;
+  border-color: #ff8a3d;
+  color: #e96b18;
+}
+
+/* Filter panels */
+#paymentManagementSection .customer-list-card {
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 5px 20px rgba(30, 50, 80, 0.045);
+}
+
+#paymentManagementSection .module-filter-card {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 18px;
+  margin: 0;
+}
+
+#paymentManagementSection .module-filter-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #43536a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+#paymentManagementSection .module-filter-card input,
+#paymentManagementSection .module-filter-card select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid #dfe6ef;
+  border-radius: 10px;
+  background: #f9fbfd;
+  color: #263445;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+#paymentManagementSection .module-filter-card input:focus,
+#paymentManagementSection .module-filter-card select:focus {
+  border-color: #ff8735;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 135, 53, 0.12);
+}
+
+/* Payment summary cards */
+#paymentSummaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 22px 0;
+}
+
+#paymentSummaryGrid .dashboard-data-card {
+  position: relative;
+  overflow: hidden;
+  padding: 23px;
+  min-height: 125px;
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 15px;
+  box-shadow: 0 5px 18px rgba(30, 50, 80, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#paymentSummaryGrid .dashboard-data-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(30, 50, 80, 0.09);
+}
+
+#paymentSummaryGrid .dashboard-data-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background: #ff8735;
+}
+
+#paymentSummaryGrid .dashboard-data-card:nth-child(2)::before {
+  background: #16a36a;
+}
+
+#paymentSummaryGrid .dashboard-data-card:nth-child(3)::before {
+  background: #e6a23c;
+}
+
+#paymentSummaryGrid .dashboard-data-card:nth-child(4)::before {
+  background: #e05252;
+}
+
+#paymentSummaryGrid .dashboard-data-card h3 {
+  color: #718096;
+  font-size: 13px;
+  font-weight: 650;
+  margin: 0 0 15px;
+}
+
+#paymentSummaryGrid .dashboard-data-card p {
+  color: #172b4d;
+  font-size: 29px;
+  font-weight: 750;
+  margin: 0;
+}
+
+/* Payment table container */
+#paymentManagementSection .module-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e8edf3;
+  border-radius: 13px;
+  background: #fff;
+}
+
+#paymentManagementSection .module-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+#paymentManagementSection .module-table thead th {
+  padding: 16px 15px;
+  background: #f5f7fb;
+  color: #526176;
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  border-bottom: 1px solid #e6ebf2;
+  white-space: nowrap;
+}
+
+#paymentManagementSection .module-table tbody td {
+  padding: 16px 15px;
+  color: #405168;
+  font-size: 13px;
+  border-bottom: 1px solid #edf1f5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+#paymentManagementSection .module-table tbody tr {
+  transition: background 0.18s ease;
+}
+
+#paymentManagementSection .module-table tbody tr:hover {
+  background: #fff9f4;
+}
+
+#paymentManagementSection .module-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Payment ID and amount emphasis */
+#paymentManagementSection .module-table tbody td:first-child {
+  color: #e96b18;
+  font-weight: 700;
+}
+
+#paymentManagementSection .module-table tbody td:nth-child(4) {
+  color: #172b4d;
+  font-weight: 750;
+}
+
+/* Refund action button */
+#paymentManagementSection .module-table tbody .secondary-btn {
+  min-height: 34px;
+  padding: 7px 15px;
+  background: #fff2e8;
+  border: 1px solid #ffd5b8;
+  color: #d96519;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#paymentManagementSection .module-table tbody .secondary-btn:hover {
+  background: #f47725;
+  border-color: #f47725;
+  color: #fff;
+}
+
+/* Pagination */
+#paymentManagementSection .module-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 2px 2px;
+  color: #718096;
+  font-size: 13px;
+}
+
+#paymentManagementSection .module-pagination > div {
+  display: flex;
+  gap: 9px;
+}
+
+#paymentManagementSection .module-pagination button {
+  border-radius: 8px;
+  padding: 8px 15px;
+  font-weight: 650;
+}
+
+#paymentManagementSection .module-pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   REFUND MANAGEMENT POPUP
+========================================= */
+
+#paymentRefundDialog {
+  width: min(620px, calc(100vw - 30px));
+  max-width: 620px;
+  max-height: min(88vh, 850px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e6ebf2;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #263445;
+  box-shadow: 0 25px 80px rgba(15, 30, 50, 0.25);
+}
+
+#paymentRefundDialog::backdrop {
+  background: rgba(15, 28, 45, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+#paymentRefundDialog > h3 {
+  margin: 0;
+  padding: 22px 26px;
+  background: linear-gradient(110deg, #f47725, #ff984f);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+#paymentRefundDialog .modal-body {
+  max-height: calc(88vh - 145px);
+  overflow-y: auto;
+  padding: 24px 26px;
+}
+
+#refundPaymentInfo {
+  margin: 0 0 24px;
+  padding: 16px;
+  border: 1px solid #ffdfc8;
+  border-radius: 12px;
+  background: #fff7f0;
+  color: #9b4c18;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+#paymentRefundDialog h4 {
+  margin: 22px 0 15px;
+  color: #20334e;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+#paymentRefundForm {
+  display: grid;
+  gap: 17px;
+}
+
+#paymentRefundForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #45556b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#paymentRefundForm input,
+#paymentRefundForm textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dfe6ef;
+  border-radius: 10px;
+  background: #f9fbfd;
+  color: #263445;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+#paymentRefundForm input {
+  min-height: 46px;
+}
+
+#paymentRefundForm textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+#paymentRefundForm input:focus,
+#paymentRefundForm textarea:focus {
+  border-color: #f47725;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(244, 119, 37, 0.12);
+}
+
+#submitRefundButton {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  border-radius: 10px;
+  background: #f47725;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 750;
+  transition: 0.2s ease;
+}
+
+#submitRefundButton:hover {
+  background: #dc6419;
+}
+
+#submitRefundButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+#refundFormMessage {
+  color: #526176;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Refund history */
+#paymentRefundDialog hr {
+  margin: 26px 0;
+  border: 0;
+  border-top: 1px solid #e8edf3;
+}
+
+#paymentRefundHistory {
+  display: grid;
+  gap: 12px;
+  color: #718096;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#paymentRefundHistory .refund-history-item {
+  padding: 16px;
+  border: 1px solid #e5ebf2;
+  border-radius: 12px;
+  background: #f9fbfd;
+}
+
+#paymentRefundHistory .refund-history-item p {
+  margin: 7px 0;
+  color: #536277;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#paymentRefundHistory .refund-history-item p:first-child {
+  color: #20334e;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+/* Popup footer */
+#paymentRefundDialog > .module-form-action {
+  display: flex;
+  justify-content: flex-end;
+  padding: 15px 26px;
+  border-top: 1px solid #e8edf3;
+  background: #fbfcfe;
+}
+
+#closePaymentRefundDialog {
+  min-width: 100px;
+  border-radius: 9px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  #paymentSummaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #paymentManagementSection .module-filter-card {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  #paymentManagementSection .section-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  #paymentManagementSection .customer-list-card {
+    padding: 15px;
+  }
+
+  #paymentManagementSection .module-filter-card {
+    grid-template-columns: 1fr;
+  }
+
+  #paymentSummaryGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  #paymentSummaryGrid .dashboard-data-card {
+    min-height: 105px;
+    padding: 15px;
+  }
+
+  #paymentSummaryGrid .dashboard-data-card h3 {
+    font-size: 11px;
+  }
+
+  #paymentSummaryGrid .dashboard-data-card p {
+    font-size: 23px;
+  }
+
+  #paymentManagementSection .module-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #paymentRefundDialog {
+    width: calc(100vw - 20px);
+    max-height: 92vh;
+    border-radius: 15px;
+  }
+
+  #paymentRefundDialog > h3 {
+    padding: 18px;
+    font-size: 18px;
+  }
+
+  #paymentRefundDialog .modal-body {
+    padding: 18px;
+    max-height: calc(92vh - 135px);
+  }
+
+  #paymentRefundDialog > .module-form-action {
+    padding: 13px 18px;
+  }
+}
+
+/* PAYMENT MANAGEMENT - FORCE ACTIONS COLUMN ON MOBILE */
+@media screen and (max-width: 1023px) {
+
+  #paymentManagementSection .module-table-wrap {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #paymentManagementSection table.module-table {
+    display: table !important;
+    width: 1100px !important;
+    min-width: 1100px !important;
+    table-layout: auto !important;
+  }
+
+  #paymentManagementSection .module-table thead {
+    display: table-header-group !important;
+  }
+
+  #paymentManagementSection .module-table tbody {
+    display: table-row-group !important;
+  }
+
+  #paymentManagementSection .module-table tr {
+    display: table-row !important;
+    width: auto !important;
+  }
+
+  #paymentManagementSection .module-table th,
+  #paymentManagementSection .module-table td {
+    display: table-cell !important;
+    visibility: visible !important;
+    white-space: nowrap !important;
+  }
+
+  #paymentManagementSection .module-table th:last-child,
+  #paymentManagementSection .module-table td:last-child {
+    display: table-cell !important;
+    min-width: 120px !important;
+    visibility: visible !important;
+  }
+
+  #paymentManagementSection .module-table td:last-child button {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+

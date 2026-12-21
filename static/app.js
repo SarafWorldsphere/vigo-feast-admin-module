@@ -915,6 +915,7 @@ function renderPayments(response) {
 
   const tableBody = document.getElementById('paymentsTableBody');
   const payments = response.items || [];
+  window.paymentRecords = payments;
 
   if (!payments.length) {
     tableBody.innerHTML =
@@ -922,7 +923,16 @@ function renderPayments(response) {
     return;
   }
 
-  tableBody.innerHTML = payments.map((payment) => `
+  
+tableBody.innerHTML = payments.map((payment) => {
+  const canRefund =
+    String(payment.gateway_name || '').toUpperCase() === 'RAZORPAY' &&
+    Boolean(payment.gateway_payment_ref) &&
+    ['SUCCESS', 'COMPLETED'].includes(
+      String(payment.payment_status || '').toUpperCase()
+    );
+
+  return `
     <tr>
       <td>${escapeHtml(payment.payment_id)}</td>
       <td>${escapeHtml(payment.order_id)}</td>
@@ -932,8 +942,18 @@ function renderPayments(response) {
       <td>${escapeHtml(payment.payment_status)}</td>
       <td>${escapeHtml(payment.transaction_ref || '-')}</td>
       <td>${escapeHtml(formatDateTime(payment.created_at))}</td>
+      <td>
+        ${canRefund
+          ? `<button type="button"
+               class="secondary-btn"
+               onclick="openPaymentRefundDialog(${Number(payment.payment_id)})">
+               Refund
+             </button>`
+          : '-'}
+      </td>
     </tr>
-  `).join('');
+  `;
+}).join('');
 }
 
 
@@ -2002,6 +2022,168 @@ document.getElementById('paymentMethodFilterAdditional').addEventListener('chang
   state.paymentPage = 1;
   await loadPayments();
 });
+
+// ==========================================
+// Payment Refund Management
+// ==========================================
+
+let activeRefundPayment = null;
+let refundSubmissionPending = false;
+let activeRefundIdempotencyKey = null;
+
+function generateRefundIdempotencyKey() {
+  if (crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+async function openPaymentRefundDialog(paymentId) {
+  const dialog = document.getElementById('paymentRefundDialog');
+  const info = document.getElementById('refundPaymentInfo');
+  const history = document.getElementById('paymentRefundHistory');
+  const message = document.getElementById('refundFormMessage');
+  const form = document.getElementById('paymentRefundForm');
+
+  const payment = window.paymentRecords?.find(
+    (item) => Number(item.payment_id) === Number(paymentId)
+  );
+
+  if (!payment) {
+    alert('Payment details could not be found. Refresh the payment list.');
+    return;
+  }
+
+  activeRefundPayment = payment;
+  activeRefundIdempotencyKey = null;
+
+  form.reset();
+  message.textContent = '';
+  history.textContent = 'Loading refund history...';
+
+  info.textContent =
+    `Payment #${payment.payment_id} | ${formatCurrency(payment.amount)} | ${payment.gateway_name || '-'}`;
+
+  dialog.showModal();
+
+  try {
+    const response = await apiRequest(
+      `/api/admin/payments/${payment.payment_id}/refunds`
+    );
+
+    const refunds = response.refunds || [];
+
+    if (!refunds.length) {
+      history.textContent = 'No refunds found for this payment.';
+      return;
+    }
+
+    history.innerHTML = refunds.map((refund) => `
+      <div class="refund-history-item">
+        <p><strong>Refund #${escapeHtml(refund.refund_id)}</strong></p>
+        <p>Amount: ${escapeHtml(formatCurrency(refund.amount))}</p>
+        <p>Status: ${escapeHtml(refund.status)}</p>
+        <p>Reason: ${escapeHtml(refund.reason || '-')}</p>
+        <p>Gateway Reference: ${escapeHtml(refund.execution_reference || '-')}</p>
+        <p>Date: ${escapeHtml(formatDateTime(refund.created_at))}</p>
+      </div>
+    `).join('');
+  } catch (error) {
+    history.textContent = `Unable to load refund history: ${error.message}`;
+  }
+}
+
+document.getElementById('closePaymentRefundDialog')
+  .addEventListener('click', () => {
+    document.getElementById('paymentRefundDialog').close();
+  });
+
+document.getElementById('paymentRefundForm')
+  .addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (refundSubmissionPending || !activeRefundPayment) return;
+
+    const payment = activeRefundPayment;
+    const amount = Number(document.getElementById('refundAmount').value);
+    const reason = document.getElementById('refundReason').value.trim();
+    const message = document.getElementById('refundFormMessage');
+    const submitButton = document.getElementById('submitRefundButton');
+
+    if (!Number.isFinite(amount) || amount < 1 || !reason) {
+      message.textContent = 'Enter a valid amount and refund reason.';
+      return;
+    }
+
+    if (payment.gateway_name?.toUpperCase() !== 'RAZORPAY' ||
+        !payment.gateway_payment_ref) {
+      message.textContent = 'This payment is not eligible for Razorpay refunds.';
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Submit a Razorpay TEST MODE refund of ${formatCurrency(amount)} for payment #${payment.payment_id}?`
+    );
+
+    if (!confirmed) return;
+
+    refundSubmissionPending = true;
+    submitButton.disabled = true;
+    submitButton.textContent = 'Submitting...';
+    message.textContent = 'Submitting refund request...';
+
+    // Retain the same key if the outcome is uncertain.
+    if (!activeRefundIdempotencyKey) {
+      activeRefundIdempotencyKey = generateRefundIdempotencyKey();
+    }
+
+    try {
+      const result = await apiRequest(
+        `/api/admin/payments/${payment.payment_id}/refunds`,
+        {
+          method: 'POST',
+          headers: {
+            'Idempotency-Key': activeRefundIdempotencyKey,
+          },
+          body: JSON.stringify({ amount, reason }),
+        }
+      );
+
+      message.textContent =
+        `Refund request recorded. Status: ${result.status}`;
+
+      activeRefundIdempotencyKey = null;
+
+      const history = await apiRequest(
+        `/api/admin/payments/${payment.payment_id}/refunds`
+      );
+
+      const refunds = history.refunds || [];
+
+      document.getElementById('paymentRefundHistory').innerHTML =
+        refunds.map((refund) => `
+          <div class="refund-history-item">
+            <p><strong>Refund #${escapeHtml(refund.refund_id)}</strong></p>
+            <p>Amount: ${escapeHtml(formatCurrency(refund.amount))}</p>
+            <p>Status: ${escapeHtml(refund.status)}</p>
+            <p>Gateway Reference: ${escapeHtml(refund.execution_reference || '-')}</p>
+          </div>
+        `).join('') || 'No refunds found.';
+
+    } catch (error) {
+      message.textContent =
+        `${error.message} If the outcome is uncertain, do not submit with a new key. Verify refund history first.`;
+    } finally {
+      refundSubmissionPending = false;
+      submitButton.disabled = false;
+      submitButton.textContent = 'Initiate Test Refund';
+    }
+  });
+
 function setModuleMenuOpen(isOpen) {
   sidebar.classList.toggle('nav-open', isOpen);
   moduleMenuToggle.setAttribute('aria-expanded', String(isOpen));

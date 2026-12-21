@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
     <title>Vigo Feast Admin Console</title>
-    <link rel="stylesheet" href="/static/styles.css?v=20261031-mobile-module-menu" />
+    <link rel="stylesheet" href="/static/styles.css?v=20261221-payment-redesign-2" />
     <link rel="stylesheet" href="/static/module44.css">
     <style>
       .module45-embed-wrap {
@@ -788,6 +788,7 @@
                     <th>Status</th>
                     <th>Transaction Reference</th>
                     <th>Date</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="paymentsTableBody"></tbody>
@@ -804,6 +805,65 @@
         </section>
       </main>
     </div>
+
+<dialog id="paymentRefundDialog" class="auth-notice-dialog"
+        aria-labelledby="paymentRefundTitle">
+  <h3 id="paymentRefundTitle">Payment Refund Management</h3>
+
+  <div class="modal-body">
+    <p id="refundPaymentInfo"></p>
+
+    <h4>Initiate Refund</h4>
+
+    <form id="paymentRefundForm">
+      <label>
+        Refund Amount (₹)
+        <input
+          id="refundAmount"
+          type="number"
+          min="1"
+          step="0.01"
+          required
+          placeholder="Enter refund amount"
+        >
+      </label>
+
+      <label>
+        Refund Reason
+        <textarea
+          id="refundReason"
+          minlength="3"
+          maxlength="250"
+          required
+          placeholder="Enter reason for refund"
+        ></textarea>
+      </label>
+
+      <p id="refundFormMessage" role="status" aria-live="polite"></p>
+
+      <button id="submitRefundButton"
+              class="primary-btn"
+              type="submit">
+        Initiate Test Refund
+      </button>
+    </form>
+
+    <hr>
+
+    <h4>Refund History</h4>
+    <div id="paymentRefundHistory">
+      No refund history loaded.
+    </div>
+  </div>
+
+  <div class="module-form-action">
+    <button id="closePaymentRefundDialog"
+            class="secondary-btn"
+            type="button">
+      Close
+    </button>
+  </div>
+</dialog>
 
     <dialog id="restaurantReviewDialog" class="auth-notice-dialog" aria-labelledby="restaurantReviewTitle">
       <h3 id="restaurantReviewTitle">Restaurant registration</h3>
