@@ -12,6 +12,39 @@ from sqlalchemy.orm import Session
 from module45_backend import models
 from module45_backend.database import get_db
 
+
+import os as _s3_os
+import boto3 as _boto3
+from botocore.config import Config as _BotoConfig
+
+_S3_BUCKET = _s3_os.getenv("AWS_S3_BUCKET", "vigofeast-media")
+_S3_REGION = _s3_os.getenv("AWS_REGION", "ap-south-2")
+_s3_client = None
+
+def _resolve_document_url(raw_url: str | None) -> str | None:
+    if not raw_url:
+        return None
+    url = str(raw_url).strip()
+    if not url or url.startswith(("http://", "https://", "/")):
+        return url
+    global _s3_client
+    try:
+        if _s3_client is None:
+            _s3_client = _boto3.client(
+                "s3",
+                region_name=_S3_REGION,
+                endpoint_url=f"https://s3.{_S3_REGION}.amazonaws.com",
+                config=_BotoConfig(signature_version="s3v4", s3={"addressing_style": "virtual"}),
+            )
+        return _s3_client.generate_presigned_url(
+            "get_object",
+            Params={"Bucket": _S3_BUCKET, "Key": url.lstrip("/")},
+            ExpiresIn=3600,
+        )
+    except Exception:
+        return f"https://{_S3_BUCKET}.s3.{_S3_REGION}.amazonaws.com/{url.lstrip('/')}"
+
+
 app = FastAPI(title="NFDS Module 4 - Admin & Operations API")
 
 app.add_middleware(
@@ -142,6 +175,10 @@ async def render_restaurant_dashboard(request: Request, db: Session = Depends(ge
                 """
             )
         ).mappings().all()
+        documents = [
+            {**dict(doc), "file_url": _resolve_document_url(doc.get("file_url"))}
+            for doc in documents
+        ]
     except Exception:
         db.rollback()
 
