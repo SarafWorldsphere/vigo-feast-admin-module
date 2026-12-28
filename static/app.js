@@ -227,11 +227,38 @@ async function apiRequest(url, options = {}, auth = true) {
   if (!headers['Content-Type'] && options.body && typeof options.body === 'string') {
     headers['Content-Type'] = 'application/json';
   }
-  const response = await fetch(url, {
-    ...options,
-    headers,
-    credentials: 'same-origin',
-  });
+  const method = String(options.method || 'GET').toUpperCase();
+  const retryable = ['GET', 'HEAD'].includes(method);
+  let response;
+
+  for (let attempt = 0; attempt < (retryable ? 2 : 1); attempt += 1) {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+    try {
+      response = await fetch(url, {
+        ...options,
+        headers,
+        credentials: 'same-origin',
+        signal: controller.signal,
+      });
+      if (retryable && attempt === 0 && [502, 503, 504].includes(response.status)) {
+        await new Promise(resolve => window.setTimeout(resolve, 300));
+        continue;
+      }
+      break;
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        error = new Error('The request timed out. The admin service is temporarily unavailable.');
+      }
+      if (attempt === 0 && retryable && (error.name === 'TypeError' || error.message?.includes('timed out'))) {
+        await new Promise(resolve => window.setTimeout(resolve, 300));
+        continue;
+      }
+      throw error;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+  }
   if (response.status === 401 && auth) {
     handleExpiredSession();
     const error = new Error('Your session has expired. Please sign in again.');
@@ -2359,14 +2386,16 @@ document.getElementById('logoutButton').addEventListener('click', async () => {
   const logoutButton = document.getElementById('logoutButton');
   const logoutMessage = document.getElementById('logoutMessage');
   logoutButton.disabled = true;
+  logoutButton.setAttribute('aria-busy', 'true');
   logoutMessage.textContent = '';
   try {
     await apiRequest('/admin/logout', { method: 'POST' });
     showLogin();
   } catch (error) {
-    logoutMessage.textContent = `Unable to log out: ${error.message}`;
+    logoutMessage.textContent = `Unable to log out: ${error.message}. Please try again.`;
   } finally {
     logoutButton.disabled = false;
+    logoutButton.removeAttribute('aria-busy');
   }
 });
 

@@ -18,8 +18,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, TypeAdapter, field_validator
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font
+import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import settings
 from app.auth import (
@@ -72,6 +74,24 @@ from module45_backend.main import app as module45_app
 
 app = FastAPI(title="Vigo Feast Admin Console")
 logger = logging.getLogger(__name__)
+
+
+@app.exception_handler(SQLAlchemyError)
+async def handle_sqlalchemy_error(request: Request, exc: SQLAlchemyError) -> JSONResponse:
+    logger.exception("Database operation failed for %s", request.url.path)
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Admin data is temporarily unavailable. Please retry."},
+    )
+
+
+@app.exception_handler(psycopg.Error)
+async def handle_psycopg_error(request: Request, exc: psycopg.Error) -> JSONResponse:
+    logger.exception("PostgreSQL operation failed for %s", request.url.path)
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Admin data is temporarily unavailable. Please retry."},
+    )
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 app.mount(

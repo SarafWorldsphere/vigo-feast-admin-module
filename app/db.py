@@ -10,6 +10,8 @@ def get_db_connection():
         dbname=settings.db_name,
         user=settings.db_user,
         password=settings.db_password,
+        connect_timeout=5,
+        options="-c statement_timeout=15000",
     )
 
 

@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class OrderBase(BaseModel):
@@ -32,6 +32,16 @@ class OrderUpdate(BaseModel):
     cancellation_status: Optional[str] = None
     delivery_eta: Optional[datetime] = None
     offer_id: Optional[int] = None
+
+    @field_validator("order_status")
+    @classmethod
+    def validate_order_status(cls, value):
+        if value is not None:
+            normalized = value.strip().upper()
+            if not normalized:
+                raise ValueError("Order status cannot be empty.")
+            return normalized
+        return value
 
     @model_validator(mode="after")
     def reject_null_delivery_charge(self):

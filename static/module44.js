@@ -583,15 +583,31 @@ async function updateRestaurantStatus(restaurantId) {
             <td>${showValue(item.order_status ?? item.status)}</td>
             <td>${dateValue(item.created_at)}</td>
             <td>
-              <select class="order-status-update">
-                <option value="PLACED" ${(item.order_status ?? item.status) === 'PLACED' ? 'selected' : ''}>PLACED</option>
-                <option value="CONFIRMED" ${(item.order_status ?? item.status) === 'CONFIRMED' ? 'selected' : ''}>CONFIRMED</option>
-                <option value="PREPARING" ${(item.order_status ?? item.status) === 'PREPARING' ? 'selected' : ''}>PREPARING</option>
-                <option value="READY_FOR_PICKUP" ${(item.order_status ?? item.status) === 'READY_FOR_PICKUP' ? 'selected' : ''}>READY_FOR_PICKUP</option>
-                <option value="OUT_FOR_DELIVERY" ${(item.order_status ?? item.status) === 'OUT_FOR_DELIVERY' ? 'selected' : ''}>OUT_FOR_DELIVERY</option>
-                <option value="DELIVERED" ${(item.order_status ?? item.status) === 'DELIVERED' ? 'selected' : ''}>DELIVERED</option>
-                <option value="CANCELLED" ${(item.order_status ?? item.status) === 'CANCELLED' ? 'selected' : ''}>CANCELLED</option>
-                <option value="REJECTED" ${(item.order_status ?? item.status) === 'REJECTED' ? 'selected' : ''}>REJECTED</option>
+              <select class="order-status-update" data-current-status="${escape((item.order_status ?? item.status ?? '').toUpperCase())}">
+                ${(() => {
+                  const currentStatus = String(item.order_status ?? item.status ?? '').trim().toUpperCase();
+                  const statusOptions = [
+                    'NEW',
+                    'ORDERED',
+                    'PLACED',
+                    'ACCEPTED',
+                    'CONFIRMED',
+                    'PREPARING',
+                    'READY_FOR_PICKUP',
+                    'OUT_FOR_DELIVERY',
+                    'PICKED_UP',
+                    'DELIVERED',
+                    'CANCELLED',
+                    'CANCELED',
+                    'REJECTED',
+                  ];
+                  if (currentStatus && !statusOptions.includes(currentStatus)) {
+                    statusOptions.unshift(currentStatus);
+                  }
+                  return statusOptions.map((status) =>
+                    `<option value="${escape(status)}" ${status === currentStatus ? 'selected' : ''}>${escape(status)}</option>`
+                  ).join('');
+                })()}
               </select>
               <button
                 type="button"
@@ -882,36 +898,47 @@ async function updateRestaurantStatus(restaurantId) {
   }
 
   async function updateOrderStatus(orderId, button) {
-  const statusInput = button.closest('tr')?.querySelector('.order-status-update');
+    const statusInput = button.closest('tr')?.querySelector('.order-status-update');
 
-  if (!statusInput) return;
+    if (!statusInput) return;
 
-  const newStatus = statusInput.value;
+    const newStatus = statusInput.value;
+    const currentStatus = String(statusInput.dataset.currentStatus || '').trim().toUpperCase();
 
-  try {
-    message('moduleOrdersMessage', 'Updating order status...');
+    if (!newStatus) {
+      message('moduleOrdersMessage', 'Select an order status to update.', true);
+      return;
+    }
 
-    await apiRequest(
-      `/api/admin/orders/${encodeURIComponent(orderId)}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify({
-          order_status: newStatus
-        })
-      }
-    );
+    if (newStatus.toUpperCase() === currentStatus) {
+      message('moduleOrdersMessage', 'The order status has not changed.');
+      return;
+    }
 
-    message('moduleOrdersMessage', 'Order status updated successfully.');
-    await loadOrders();
+    try {
+      message('moduleOrdersMessage', 'Updating order status...');
 
-  } catch (error) {
-    message(
-      'moduleOrdersMessage',
-      error.message || 'Unable to update order status.',
-      true
-    );
+      await apiRequest(
+        `/api/admin/orders/${encodeURIComponent(orderId)}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            order_status: newStatus
+          })
+        }
+      );
+
+      message('moduleOrdersMessage', 'Order status updated successfully.');
+      await loadOrders();
+
+    } catch (error) {
+      message(
+        'moduleOrdersMessage',
+        error.message || 'Unable to update order status.',
+        true
+      );
+    }
   }
-}
 
   async function loadReports() {
     const container = $('module44ReportsOverview');

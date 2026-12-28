@@ -272,6 +272,16 @@ def update_order(
 ):
     update_data = data.model_dump(exclude_unset=True)
 
+    if "order_status" in update_data:
+        new_status = str(update_data["order_status"]).strip().upper()
+        current_status = str(order.order_status or "").strip().upper()
+        if not new_status:
+            raise ValueError("Order status cannot be empty.")
+        if new_status == current_status:
+            update_data.pop("order_status")
+        else:
+            update_data["order_status"] = new_status
+
     if "rider_id" in update_data:
         assign_order_to_rider(
             db,
